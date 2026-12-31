@@ -4,355 +4,61 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Традиции вкуса: Квиз по татарской и башкирской кухне</title>
-  <style>
-    :root {
-      --bg: #f6f3ec;
-      --card: #ffffff;
-      --text: #1f2933;
-      --muted: #5c6670;
-      --accent: #0f6e56;
-      --accent-hover: #0b5643;
-      --icon-bg: #eef6f3;
-      --ok-bg: #e6f6ef;
-      --ok-border: #138a5e;
-      --err-bg: #fdecec;
-      --err-border: #c93b3b;
-      --border: #e2ddd2;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 24px 16px;
-    }
-
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-    }
-
-    .header {
-      margin-bottom: 16px;
-    }
-
-    .header h1 {
-      font-size: 1.35rem;
-      margin: 0 0 10px;
-    }
-
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-    }
-
-    .timer {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e9e3d5;
-      min-width: 48px;
-      text-align: center;
-    }
-
-    .timer.low {
-      background: var(--err-bg);
-      color: var(--err-border);
-    }
-
-    .progress {
-      width: 100%;
-      height: 8px;
-      background: #e2ddd2;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
-    }
-
-    .topic {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: #e6f4f0;
-      padding: 4px 11px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .topic svg {
-      width: 15px;
-      height: 15px;
-      flex: 0 0 15px;
-    }
-
-    .question-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .question-icon {
-      width: 52px;
-      height: 52px;
-      flex: 0 0 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      background: var(--icon-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-
-    .question-icon svg {
-      width: 28px;
-      height: 28px;
-    }
-
-    .question-text {
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .options {
-      display: grid;
-      gap: 10px;
-    }
-
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      padding: 13px 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      color: var(--text);
-      font-size: 0.98rem;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: #f4faf8;
-    }
-
-    .option-btn:disabled {
-      cursor: default;
-    }
-
-    .option-btn.correct {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      font-weight: 600;
-    }
-
-    .option-btn.wrong {
-      background: var(--err-bg);
-      border-color: var(--err-border);
-    }
-
-    .hint-box {
-      margin-top: 14px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-weight: 600;
-      padding: 0;
-      cursor: pointer;
-      font-size: 0.92rem;
-      text-decoration: underline;
-    }
-
-    .feedback {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      display: none;
-    }
-
-    .feedback.ok {
-      display: block;
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-    }
-
-    .feedback.err {
-      display: block;
-      background: var(--err-bg);
-      border: 1px solid var(--err-border);
-    }
-
-    .actions {
-      margin-top: 18px;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 20px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-
-    .results {
-      display: none;
-      text-align: center;
-    }
-
-    .results h2 {
-      margin-top: 0;
-    }
-
-    .score-big {
-      font-size: 2rem;
-      font-weight: 700;
-      margin: 8px 0 18px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .stat {
-      background: var(--bg);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .stat-num {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-
-    .stat-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Традиции вкуса: Квиз по татарской и башкирской кухне — 45 секунд на вопрос</h1>
+  <main class="container">
+    <header class="header">
+      <h1>Традиции вкуса: Квиз по татарской и башкирской кухне</h1>
+      <p class="subtitle">25 вопросов · 45 секунд на ответ</p>
       <div class="meta">
-        <div><strong id="counter">0</strong> / 25</div>
-        <div class="timer" id="timer">45</div>
+        <span>Вопрос <strong id="counter">1</strong> из <span id="total">25</span></span>
+        <span class="timer" id="timer" aria-live="polite">45</span>
       </div>
-      <div class="progress">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="progressWrap">
         <div class="progress-bar" id="progressBar"></div>
       </div>
-    </div>
+    </header>
 
-    <div class="card" id="quizCard">
+    <section class="card" id="quizCard">
       <div class="topic" id="topic"></div>
       <div class="question-header">
         <div class="question-icon" id="questionIcon" aria-hidden="true"></div>
-        <p class="question-text" id="questionText"></p>
+        <h2 class="question-text" id="questionText"></h2>
       </div>
       <div class="options" id="options"></div>
       <div class="hint-box" id="hintBox"></div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" id="feedback" role="status"></div>
       <div class="actions">
-        <button class="btn-primary" id="nextBtn" disabled>Дальше</button>
+        <button type="button" class="btn-primary" id="nextBtn" disabled>Дальше</button>
       </div>
-    </div>
+    </section>
 
-    <div class="card results" id="resultCard">
+    <section class="card results" id="resultCard" hidden>
       <h2>Результат</h2>
       <div class="score-big" id="finalScore">0 / 25</div>
       <div class="stats">
-        <div class="stat">
+        <div class="stat stat-ok">
           <div class="stat-num" id="okCount">0</div>
-          <div class="stat-label">правильных</div>
+          <div class="stat-label">Верно</div>
         </div>
-        <div class="stat">
+        <div class="stat stat-err">
           <div class="stat-num" id="errCount">0</div>
-          <div class="stat-label">неверных</div>
+          <div class="stat-label">Ошибка</div>
         </div>
-        <div class="stat">
+        <div class="stat stat-time">
           <div class="stat-num" id="timeoutCount">0</div>
-          <div class="stat-label">просрочено</div>
+          <div class="stat-label">Время вышло</div>
         </div>
       </div>
-      <button class="btn-primary" id="restartBtn">Пройти ещё раз</button>
-    </div>
-  </div>
+      <div class="review" id="reviewBlock" hidden>
+        <h3>Разбор вопросов с ошибками</h3>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+      <button type="button" class="btn-primary" id="restartBtn">Пройти ещё раз</button>
+    </section>
+  </main>
 
-  <script>
-    const TIME_LIMIT = 45;
-
-    const ICONS = {
-      dumpling: '<path d="M4 15a8 8 0 0 1 16 0c0 2-2 3-8 3s-8-1-8-3Z"/><path d="M8 9.5 9.5 11 12 9l2.5 2L16 9.5"/>',
-      grain: '<path d="M12 21V4"/><path d="M12 8c-3 0-5-2-5-4 3 0 5 2 5 4Z"/><path d="M12 8c3 0 5-2 5-4-3 0-5 2-5 4Z"/><path d="M12 13c-3 0-5-2-5-4 3 0 5 2 5 4Z"/><path d="M12 13c3 0 5-2 5-4-3 0-5 2-5 4Z"/><path d="M12 18c-3 0-5-2-5-4 3 0 5 2 5 4Z"/><path d="M12 18c3 0 5-2 5-4-3 0-5 2-5 4Z"/>',
-      fish: '<path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6Z"/><path d="M3 12 1 8v8l2-4Z"/><circle cx="15.5" cy="11" r="1"/>',
-      milk: '<path d="M9 3h6v3l2 4v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-4V3Z"/><path d="M7 13h10"/>',
-      honey: '<path d="m12 3 6.5 3.75v7.5L12 18l-6.5-3.75v-7.5L12 3Z"/><path d="M8 21h8"/>',
-      triangle: '<path d="M12 4 3 19h18L12 4Z"/><circle cx="12" cy="14" r="1.6"/>',
-      bowl: '<path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 20h8"/><path d="M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3"/>',
-      tea: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 5c0-1 1-1.5 1-2M12 5c0-1 1-1.5 1-2"/>',
-      flame: '<path d="M12 3c2.5 3 6 5.5 6 10a6 6 0 0 1-12 0c0-2.5 1.2-4.5 2.5-6 0 2 1 3 2.5 3-.5-2.5 0-5 1-7Z"/>',
-      sweet: '<circle cx="12" cy="12" r="5"/><path d="M7 12 3 9v6l4-3ZM17 12l4-3v6l-4-3Z"/>',
-      table: '<path d="M3 9h18"/><path d="M5 9v10M19 9v10M9 13h6"/>',
-      berry: '<circle cx="9.5" cy="14.5" r="3"/><circle cx="15" cy="14.5" r="3"/><circle cx="12.2" cy="10" r="3"/><path d="M12.2 7c0-2 1.5-3.5 3.8-4"/>',
-      meat: '<path d="M6 15a5 5 0 0 1 0-10h7a5 5 0 0 1 0 10H6Z"/><path d="M17.5 10.5 21 14a2 2 0 0 1-2.8 2.8L14.5 13"/>',
-      noodle: '<path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M9 13V4M12 13V3M15 13V5"/><path d="M7 4h11"/>',
-      jug: '<path d="M9 3h6l-1 4 3 4v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8l3-4-1-4Z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2"/>',
-      pancake: '<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 13c0 1.7 3.6 3 8 3s8-1.3 8-3"/><path d="M4 17c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
-      pot: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6Z"/><path d="M2 10h20M9 6h6"/>',
-      butter: '<rect x="3" y="10" width="18" height="8" rx="2"/><path d="M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/>',
-      bird: '<path d="M4 14c0-4 3.5-6 7.5-6H15l4-2-1 3.5c1.5 1 2 2.5 2 4.5 0 3.5-3.5 5-8.5 5H7a3 3 0 0 1-3-3v-2Z"/><circle cx="15.5" cy="9.5" r=".8"/>',
-      egg: '<path d="M12 3c-4 0-7 5.5-7 10a7 7 0 0 0 14 0c0-4.5-3-10-7-10Z"/>',
-      swirl: '<path d="M12 12a1.5 1.5 0 1 0-1.5-1.5A3 3 0 1 0 13.5 13.5 5 5 0 1 0 7 8.5 7.5 7.5 0 1 0 19.5 12"/>',
-      cheese: '<path d="M3 16 14 5a8 8 0 0 1 7 7v6H3v-2Z"/><circle cx="11" cy="14" r="1.2"/><circle cx="16" cy="14" r="1"/>',
-      star: '<path d="m12 3 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.3 6.7 19.1l1-5.8-4.2-4.1 5.9-.9L12 3Z"/>',
-  
+  <script src="quiz.js" defer></script>
+</body>
+</html>
