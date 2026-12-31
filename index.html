@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Татарская кухня — квиз</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(164, 189, 255, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(255, 224, 150, 0.2), transparent 40%),
+        linear-gradient(180deg, #1b2848 0%, #2f436e 55%, #4a628d 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .holiday-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 700;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .card {
+      width: 100%;
+      background: rgba(34, 48, 72, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+
+    .counter strong {
+      font-weight: 700;
+    }
+
+    .counter span {
+      opacity: 0.75;
+    }
+
+    .timer {
+      font-size: 24px;
+      font-weight: 700;
+      color: #d6e4ff;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .timer.danger {
+      color: #ff7b7b;
+    }
+
+    .dish-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .dish-image {
+      width: 112px;
+      height: 80px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #1d2940;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .dish-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dish-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffe39e;
+    }
+
+    .dish-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .question-text {
+      font-size: 19px;
+      line-height: 1.42;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #ffffff;
+      font-size: 15px;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: rgba(46, 160, 90, 0.78);
+      border-color: #6fe09a;
+    }
+
+    .option-btn.wrong {
+      background: rgba(196, 67, 67, 0.78);
+      border-color: #ff9c9c;
+    }
+
+    .reason-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(15, 23, 38, 0.55);
+      border-left: 3px solid #63a4ff;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #e6eefc;
+    }
+
+    .reason-box.visible {
+      display: block;
+    }
+
+    .action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      background: #4e92d4;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: #3d82c5;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .result-box {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .result-score {
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 8px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .dish-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .dish-image {
+        width: 100%;
+        height: 130px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1 class="holiday-title">❄ С Новым годом! ❄</h1>
+
+    <main class="card">
+      <section id="quizView">
+        <div class="top-bar">
+          <div class="counter">
+            <strong id="currentNum">1</strong> <span id="totalNum">/ 8</span>
+          </div>
+          <div class="timer" id="timer">45</div>
+        </div>
+
+        <div class="dish-banner">
+          <img id="dishImg" class="dish-image" alt="Иллюстрация блюда" />
+          <div class="dish-meta">
+            <div class="dish-badge" id="dishBadge"></div>
+            <div class="dish-sub">Татарская кухня · 45 секунд на вопрос</div>
+          </div>
+        </div>
+
+        <p class="question-text" id="questionText"></p>
+        <div class="options" id="optionsBox"></div>
+        <div class="reason-box" id="reasonBox"></div>
+        <button class="action-btn" id="nextBtn" disabled>Дальше</button>
+      </section>
+
+      <section id="resultView" class="result-box">
+        <h2 class="result-title">Результат</h2>
+        <div class="result-score" id="scoreSummary">0 / 8</div>
+        <div class="stats">
+          <div class="stat">
+            <strong id="correctCount">0</strong>
+            <span>правильных</span>
+          </div>
+          <div class="stat">
+            <strong id="wrongCount">0</strong>
+            <span>неверных</span>
+          </div>
+          <div class="stat">
+            <strong id="timeoutCount">0</strong>
+            <span>просрочено</span>
+          </div>
+        </div>
+        <button class="action-btn" id="restartBtn">Пройти ещё раз</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function makeDishSvg(bg1, bg2, shapeMarkup) {
+      const svg = `
+        <svg xmlns="http://w3.org" viewBox="0 0 220 150">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}" />
+              <stop offset="100%" stop-color="${bg2}" />
+            </linearGradient>
+          </defs>
+          <rect width="220" height="150" rx="12" fill="url(#g)" />
+          <ellipse cx="110" cy="118" rx="76" ry="16" fill="rgba(0,0,0,0.28)" />
+          ${shapeMarkup}
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const questions = [
+      {
+        icon: "📐",
+        dish: "Өчпочмак",
+        image: makeDishSvg(
+          "#3b2a1e",
+          "#6f4a2e",
+          `
+            <polygon points="110,24 44,114 176,114" fill="#d99a4e" stroke="#f5cb8c" stroke-width="5" stroke-linejoin="round" />
+            <circle cx="110" cy="82" r="14" fill="#5c2d16" stroke="#f0be75" stroke-width="3" />
+          `
+        ),
+        question: "Почему в классическом рецепте өчпочмака сырой картофель и мелко нарезанное сырое мясо не проходят предварительную тепловую обработку перед запеканием в тесте?",
+        options: [
+          "Сырая начинка нужна для того, чтобы тесто не пропиталось жиром раньше времени.",
+          "Весь сок и жир должны выделиться непосредственно внутри треугольника во время долгого томления и периодического добавления бульона через отверстие.",
+          "По традиции татарские пекари не имели доступа к сковородам для обжарки фарша.",
+          "Сырое мясо быстрее размягчается без соли и лука."
+        ],
+        correctIndex: 1,
+        reason: "Именно этот «бульонный цикл» внутри треугольника во время подливания бульона делает өчпочмак сочным."
+      },
+      {
+        icon: "🥧",
+        dish: "Вак бэлиш",
+        image: makeDishSvg(
+          "#2f354d",
+          "#59607f",
+          `
+            <ellipse cx="82" cy="86" rx="34" ry="26" fill="#d49346" stroke="#f6ce92" stroke-width="4" />
+            <circle cx="82" cy="82" r="9" fill="#5b2c15" />
+            <ellipse cx="144" cy="92" rx="30" ry="23" fill="#c9853b" stroke="#f2c484" stroke-width="4" />
+            <circle cx="144" cy="88" r="8" fill="#5b2c15" />
+          `
+        ),
+        question: "Каково главное отличие технологии приготовления и подачи вак бэлиша по сравнению с классическим зур бэлишем?",
+        options: [
+          "Вак бэлиш всегда выпекают из слоёного дрожжевого теста, а зур бэлиш — из пресного.",
+          "Вак бэлиш никогда не заправляют бульоном в процессе выпечки.",
+          "Вак бэлиш — это порционные индивидуальные круглые пирожки, а зур бэлиш подаётся целиком на большом блюде для общей нарезки.",
