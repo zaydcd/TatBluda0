@@ -1,377 +1,498 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Татарская кухня — квиз</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(164, 189, 255, 0.25), transparent 45%),
-        radial-gradient(circle at 80% 15%, rgba(255, 224, 150, 0.2), transparent 40%),
-        linear-gradient(180deg, #1b2848 0%, #2f436e 55%, #4a628d 100%);
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    .wrapper {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .holiday-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 32px;
-      font-weight: 700;
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
-      letter-spacing: 0.5px;
-      text-align: center;
-    }
-
-    .card {
-      width: 100%;
-      background: rgba(34, 48, 72, 0.86);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      font-size: 16px;
-    }
-
-    .counter strong {
-      font-weight: 700;
-    }
-
-    .counter span {
-      opacity: 0.75;
-    }
-
-    .timer {
-      font-size: 24px;
-      font-weight: 700;
-      color: #d6e4ff;
-      min-width: 40px;
-      text-align: right;
-    }
-
-    .timer.danger {
-      color: #ff7b7b;
-    }
-
-    .dish-banner {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-    }
-
-    .dish-image {
-      width: 112px;
-      height: 80px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #1d2940;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .dish-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .dish-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffe39e;
-    }
-
-    .dish-sub {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .question-text {
-      font-size: 19px;
-      line-height: 1.42;
-      margin-bottom: 18px;
-      font-weight: 500;
-    }
-
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px;
-      padding: 14px 16px;
-      color: #ffffff;
-      font-size: 15px;
-      line-height: 1.38;
-      cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .option-btn:disabled {
-      cursor: default;
-    }
-
-    .option-btn.correct {
-      background: rgba(46, 160, 90, 0.78);
-      border-color: #6fe09a;
-    }
-
-    .option-btn.wrong {
-      background: rgba(196, 67, 67, 0.78);
-      border-color: #ff9c9c;
-    }
-
-    .reason-box {
-      display: none;
-      margin-bottom: 16px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: rgba(15, 23, 38, 0.55);
-      border-left: 3px solid #63a4ff;
-      font-size: 14px;
-      line-height: 1.45;
-      color: #e6eefc;
-    }
-
-    .reason-box.visible {
-      display: block;
-    }
-
-    .action-btn {
-      width: 100%;
-      border: none;
-      border-radius: 8px;
-      padding: 14px;
-      background: #4e92d4;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.18s ease, opacity 0.18s ease;
-    }
-
-    .action-btn:hover:not(:disabled) {
-      background: #3d82c5;
-    }
-
-    .action-btn:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-
-    .result-box {
-      display: none;
-      text-align: center;
-      padding: 12px 0;
-    }
-
-    .result-box.visible {
-      display: block;
-    }
-
-    .result-title {
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .result-score {
-      font-size: 22px;
-      margin-bottom: 18px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 12px 8px;
-    }
-
-    .stat strong {
-      display: block;
-      font-size: 22px;
-      margin-bottom: 4px;
-    }
-
-    .stat span {
-      font-size: 13px;
-      opacity: 0.8;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    @media (max-width: 520px) {
-      .dish-banner {
-        flex-direction: column;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Татарская кухня — квиз, 45 секунд на вопрос</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          Arial,
+          sans-serif;
+        /* background: #1c2430;*/
+        color: #e8ecf2;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background-image: url('TatBluda.jpeg');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+      }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+      #card {
+        width: 100%;
+        max-width: 760px;
+        background: #263248;
+        border-radius: 16px;
+        padding: 28px 24px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        opacity: 0.8;
+      }
+      #top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      #progress {
+        font-size: 15px;
+        color: #9fb0c8;
+      }
+      #progress b {
+        color: #e8ecf2;
+      }
+      #timer {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #ffd166;
+        font-variant-numeric: tabular-nums;
+      }
+      #timer.warn {
+        color: #ff6b6b;
+      }
+      #qnum {
+        font-size: 13px;
+        color: #9fb0c8;
+        margin-bottom: 6px;
+      }
+      #question {
+        font-size: 20px;
+        line-height: 1.4;
+        margin: 0 0 18px;
+      }
+      #answers {
+        display: grid;
+        gap: 10px;
+      }
+      .opt {
+        background: #2e3b50;
+        border: 1px solid #3b4a63;
+        border-radius: 10px;
+        padding: 13px 16px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1.45;
+        text-align: left;
+        color: #e8ecf2;
+        transition:
+          background 0.12s,
+          border-color 0.12s,
+          transform 0.05s;
+      }
+      .opt:hover:not(:disabled) {
+        background: #37465f;
+        border-color: #5a6b8a;
+      }
+      .opt:active:not(:disabled) {
+        transform: scale(0.99);
+      }
+      .opt.correct {
+        background: #1f6b3a;
+        border-color: #2f9e5b;
+      }
+      .opt.wrong {
+        background: #7a1f2b;
+        border-color: #c0392b;
+      }
+      .opt:disabled {
+        cursor: default;
+      }
+      #next {
+        margin-top: 18px;
+        width: 100%;
+        padding: 14px;
+        font-size: 17px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: #3b82c4;
+        color: #fff;
+        cursor: pointer;
+        opacity: 1;
+      }
+      #next:hover:not(:disabled) {
+        background: #4a9ad4;
+      }
+      #next:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      #result {
+        display: none;
+        text-align: center;
+      }
+      #result:not(.hidden) {
+        display: block;
+      }
+      #result h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+      }
+      #result .big {
+        font-size: 60px;
+        font-weight: 800;
+        margin: 10px 0;
+        color: #7bd38f;
+      }
+      #result .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 20px 0 26px;
+      }
+      #result .stat {
+        background: #2e3b50;
+        border-radius: 12px;
+        padding: 16px 8px;
+      }
+      #result .stat .n {
+        font-size: 30px;
+        font-weight: 700;
+      }
+      #result .stat .l {
+        font-size: 13px;
+        color: #9fb0c8;
+        margin-top: 4px;
+      }
+      #result .ok .n {
+        color: #7bd38f;
+      }
+      #result .bad .n {
+        color: #ff6b6b;
+      }
+      #result .late .n {
+        color: #ffd166;
+      }
+      #restart {
+        padding: 14px 32px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: #3b82c4;
+        color: #fff;
+        cursor: pointer;
+      }
+      #restart:hover {
+        background: #4a9ad4;
+      }
+      #list {
+        margin-top: 24px;
+        text-align: left;
+        max-height: 42vh;
+        overflow-y: auto;
+        border-top: 1px solid #3b4a63;
+        padding-top: 14px;
+      }
+      #list .row {
+        font-size: 14px;
+        padding: 8px 6px;
+        border-bottom: 1px solid #2e3b50;
+        display: flex;
+        gap: 10px;
         align-items: flex-start;
       }
-
-      .dish-image {
-        width: 100%;
-        height: 130px;
+      #list .row .m {
+        color: #9fb0c8;
+        min-width: 22px;
       }
-    }
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <h1 class="holiday-title">❄ С Новым годом! ❄</h1>
-
-    <main class="card">
-      <section id="quizView">
-        <div class="top-bar">
-          <div class="counter">
-            <strong id="currentNum">1</strong> <span id="totalNum">/ 8</span>
+      #list .row.ok .t {
+        color: #7bd38f;
+      }
+      #list .row.bad .t {
+        color: #ff8a8a;
+      }
+      #list .row.late .t {
+        color: #ffd166;
+      }
+      #summary {
+        margin-top: 18px;
+        padding: 14px 16px;
+        background: #2e3b50;
+        border-radius: 12px;
+        font-size: 15px;
+        line-height: 1.6;
+        text-align: left;
+      }
+      #summary b.ok {
+        color: #7bd38f;
+      }
+      #summary b.bad {
+        color: #ff6b6b;
+      }
+      #summary b.late {
+        color: #ffd166;
+      }
+      #rank {
+        margin: 10px 0 18px;
+        padding-top: 10px;
+        border-top: 1px solid #3b4a63;
+        font-size: 34px;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #7bd38f;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="card">
+      <div id="top">
+        <div id="progress"><b id="p-done">0</b> / 25</div>
+        <div id="timer">45</div>
+      </div>
+      <div id="qnum" class="hidden"></div>
+      <div id="run">
+        <p id="question"></p>
+        <div id="answers"></div>
+        <button id="next" disabled>Дальше</button>
+      </div>
+      <div id="result" class="hidden">
+        <h1>Результат</h1>
+        <div class="big" id="r-score">0 / 25</div>
+        <div class="grid">
+          <div class="stat ok">
+            <div class="n" id="r-correct">0</div>
+            <div class="l">правильных</div>
           </div>
-          <div class="timer" id="timer">45</div>
+          <div class="stat bad">
+            <div class="n" id="r-wrong">0</div>
+            <div class="l">неверных</div>
+          </div>
+          <div class="stat late">
+            <div class="n" id="r-late">0</div>
+            <div class="l">просрочено</div>
+          </div>
         </div>
+        <div id="rank"></div>
+        <button id="restart">Пройти ещё раз</button>
+        <div id="list"></div>
+        <div id="summary"></div>
+      </div>
+    </div>
+    <script>
+      const QUESTIONS = [
+  { q: "Какой продукт скрепляет обжаренные кусочки теста в традиционном чак-чаке?", o: ["Растопленное сало", "Сметана", "Мёд", "Фруктовый сироп"], c: 2 },
+  { q: "Что означает название татарского пирога «эчпочмак»?", o: ["С мясом", "Печёный круг", "Сладкий пирог", "Три угла"], c: 3 },
+  { q: "Какую форму имеет традиционный эчпочмак?", o: ["Круглую", "Треугольную", "Квадратную", "Овальную"], c: 1 },
+  { q: "Какая начинка считается классической для эчпочмака?", o: ["Яблоки и корицы", "Капуста и грибы", "Мясо, картофель и лук", "Творог и изюм"], c: 2 },
+  { q: "Что такое токмач в татарской кухне?", o: ["Молочный напиток", "Суп с домашней лапшой", "Жареный пирожок", "Сладкое печенье"], c: 1 },
+  { q: "Как выглядит традиционный кыстыбый?", o: ["Маленький треугольный пирожок", "Рулет с маком", "Лепёшка, сложенная пополам с начинкой", "Открытый круглый пирог"], c: 2 },
+  { q: "Какой старинной начинкой для кыстыбыя особенно известна татарская кухня?", o: ["Рис с рыбой", "Тыква с орехами", "Гречка с грибами", "Пшённая каша"], c: 3 },
+  { q: "Что представляет собой бэлиш?", o: ["Колбасу из конины", "Большой пирог с мясом и крупой или картофелем", "Суп из баранины", "Сладкий напиток из мёда"], c: 1 },
+  { q: "Чем особенно известна губадия?", o: ["Рыбной начинкой", "Тонкой лапшой", "Многослойной начинкой", "Острым соусом"], c: 2 },
+  { q: "Какой молочный продукт традиционно входит в начинку губадии?", o: ["Сгущённое молоко", "Кефир", "Сливочный сыр", "Корт"], c: 3 },
+  { q: "Что такое катык?", o: ["Медовая сладость", "Кисломолочный напиток", "Мясной бульон", "Пшеничная лепёшка"], c: 1 },
+  { q: "Что такое корт в татарской кухне?", o: ["Луковый соус", "Вяленое мясо", "Пресное тесто", "Сушёный творог"], c: 3 },
+  { q: "Какой напиток в татарской традиции сопровождает чаепитие и часто заменяет полноценный приём пищи?", o: ["Морс", "Компот", "Чай", "Квас"], c: 2 },
+  { q: "Что такое бешбармак, или куллама?", o: ["Сладкий пирог с фруктами", "Каша из пшена", "Мясо с тестом, сваренное в бульоне", "Салат из свежих овощей"], c: 2 },
+  { q: "Из какого мяса традиционно готовят казы?", o: ["Из курицы", "Из баранины", "Из рыбы", "Из конины"], c: 3 },
+  { q: "Что представляет собой перемяч?", o: ["Круглый жареный пирожок с мясной начинкой", "Слоёный торт с кремом", "Суп с фрикадельками", "Холодный молочный суп"], c: 0 },
+  { q: "Какое татарское лакомство называют «птичьими языками»?", o: ["Кош теле", "Бэлиш", "Чак-чак", "Катлама"], c: 0 },
+  { q: "Что такое катлама?", o: ["Пирог с рыбой", "Слоёные лепёшки", "Мясная колбаса", "Творожный напиток"], c: 1 },
+  { q: "Что такое шулпа?", o: ["Овощной салат", "Мясной бульон или суп", "Молочная каша", "Сладкая выпечка"], c: 1 },
+  { q: "Какое блюдо называют «азу по-татарски»?", o: ["Пшённую кашу с тыквой", "Сладкий пирог с изюмом", "Суп из гороха", "Тушёное мясо с картофелем и овощами"], c: 3 },
+  { q: "Какое угощение традиционно считалось обязательным на татарской свадьбе?", o: ["Чак-чак", "Блины с икрой", "Уха", "Холодец"], c: 0 },
+  { q: "Зачем в центре эчпочмака оставляют небольшое отверстие?", o: ["Чтобы пирог быстрее остыл", "Чтобы добавлять бульон и сохранять сочность", "Чтобы выходил пар от картофеля", "Чтобы украсить его"], c: 1 },
+  { q: "Какое мясо часто используют для традиционного бэлиша?", o: ["Только кролика", "Только курицу", "Только рыбу", "Баранину, говядину или гусятину"], c: 3 },
+  { q: "Какой продукт является основой для приготовления катыка?", o: ["Пшеничная мука", "Кипячёное молоко с закваской", "Яблочный сок", "Мясной бульон"], c: 1 },
+  { q: "Какое блюдо татарской кухни представляет собой круглый пирог с рисом, сухофруктами и кортом?", o: ["Кыстыбый", "Губадия", "Эчпочмак", "Токмач"], c: 1 }
+];
+      const TIME_LIMIT = 45; // секунд на вопрос
 
-        <div class="dish-banner">
-          <img id="dishImg" class="dish-image" alt="Иллюстрация блюда" />
-          <div class="dish-meta">
-            <div class="dish-badge" id="dishBadge"></div>
-            <div class="dish-sub">Татарская кухня · 45 секунд на вопрос</div>
-          </div>
-        </div>
+      let state = [];
+      let idx = 0,
+        timerId = null,
+        timeLeft = TIME_LIMIT;
 
-        <p class="question-text" id="questionText"></p>
-        <div class="options" id="optionsBox"></div>
-        <div class="reason-box" id="reasonBox"></div>
-        <button class="action-btn" id="nextBtn" disabled>Дальше</button>
-      </section>
+      const $ = (id) => document.getElementById(id);
+      const run = $('run'),
+        result = $('result'),
+        qEl = $('question'),
+        ansEl = $('answers'),
+        nextBtn = $('next'),
+        timerEl = $('timer'),
+        pDone = $('p-done'),
+        qnumEl = $('qnum');
 
-      <section id="resultView" class="result-box">
-        <h2 class="result-title">Результат</h2>
-        <div class="result-score" id="scoreSummary">0 / 8</div>
-        <div class="stats">
-          <div class="stat">
-            <strong id="correctCount">0</strong>
-            <span>правильных</span>
-          </div>
-          <div class="stat">
-            <strong id="wrongCount">0</strong>
-            <span>неверных</span>
-          </div>
-          <div class="stat">
-            <strong id="timeoutCount">0</strong>
-            <span>просрочено</span>
-          </div>
-        </div>
-        <button class="action-btn" id="restartBtn">Пройти ещё раз</button>
-      </section>
-    </main>
-  </div>
+      function fmtTime(s) {
+        return String(s).padStart(2, '0');
+      }
 
-  <script>
-    function makeDishSvg(bg1, bg2, shapeMarkup) {
-      const svg = `
-        <svg xmlns="http://w3.org" viewBox="0 0 220 150">
-          <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="${bg1}" />
-              <stop offset="100%" stop-color="${bg2}" />
-            </linearGradient>
-          </defs>
-          <rect width="220" height="150" rx="12" fill="url(#g)" />
-          <ellipse cx="110" cy="118" rx="76" ry="16" fill="rgba(0,0,0,0.28)" />
-          ${shapeMarkup}
-        </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
+      function startTimer() {
+        clearInterval(timerId);
+        timeLeft = TIME_LIMIT;
+        timerEl.textContent = fmtTime(timeLeft);
+        timerEl.classList.remove('warn');
+        timerId = setInterval(() => {
+          timeLeft--;
+          timerEl.textContent = fmtTime(timeLeft);
+          if (timeLeft <= 10) timerEl.classList.add('warn');
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            onTimeout();
+          }
+        }, 1000);
+      }
 
-    const questions = [
-      {
-        icon: "📐",
-        dish: "Өчпочмак",
-        image: makeDishSvg(
-          "#3b2a1e",
-          "#6f4a2e",
-          `<polygon points="110,24 44,114 176,114" fill="#d99a4e" stroke="#f5cb8c" stroke-width="5" stroke-linejoin="round" />
-           <circle cx="110" cy="82" r="14" fill="#5c2d16" stroke="#f0be75" stroke-width="3" />`
-        ),
-        question: "Почему в классическом рецепте өчпочмака сырой картофель и мелко нарезанное сырое мясо не проходят предварительную тепловую обработку перед запеканием в тесте?",
-        options: [
-          "Сырая начинка нужна для того, чтобы тесто не пропиталось жиром раньше времени.",
-          "Весь сок и жир должны выделиться непосредственно внутри треугольника во время долгого томления и периодического добавления бульона через отверстие.",
-          "По традиции татарские пекари не имели доступа к сковородам для обжарки фарша.",
-          "Сырое мясо быстрее размягчается без соли и лука."
-        ],
-        correctIndex: 1,
-        reason: "Именно этот «бульонный цикл» внутри треугольника во время подливания бульона делает өчпочмак сочным."
-      },
-      {
-        icon: "🥧",
-        dish: "Вак бэлиш",
-        image: makeDishSvg(
-          "#2f354d",
-          "#59607f",
-          `<ellipse cx="82" cy="86" rx="34" ry="26" fill="#d49346" stroke="#f6ce92" stroke-width="4" />
-           <circle cx="82" cy="82" r="9" fill="#5b2c15" />
-           <ellipse cx="144" cy="92" rx="30" ry="23" fill="#c9853b" stroke="#f2c484" stroke-width="4" />
-           <circle cx="144" cy="88" r="8" fill="#5b2c15" />`
-        ),
-        question: "Каково главное отличие технологии приготовления и подачи вак бэлиша по сравнению с классическим зур бэлишем?",
-        options: [
-          "Вак бэлиш всегда выпекают из слоёного дрожжевого теста, а зур бэлиш — из пресного.",
-          "Вак бэлиш никогда не заправляют бульоном в процессе выпечки.",
-          "Вак бэлиш — это порционные индивидуальные круглые пирожки, а зур бэлиш подаётся целиком на большом блюде для общей нарезки.",
-          "Вак бэлиш подают исключительно в холодном виде."
-        ],
-        correctIndex: 2,
+      function loadQuestion() {
+        if (idx >= QUESTIONS.length) {
+          finish();
+          return;
+        }
+        const q = QUESTIONS[idx];
+        pDone.textContent = idx + 1;
+        qnumEl.textContent = 'Вопрос ' + (idx + 1) + ' из ' + QUESTIONS.length;
+        qEl.textContent = q.q;
+        ansEl.innerHTML = '';
+        nextBtn.disabled = true;
+        q.o.forEach((txt, i) => {
+          const b = document.createElement('button');
+          b.className = 'opt';
+          b.textContent = String.fromCharCode(65 + i) + '. ' + txt;
+          b.dataset.i = i;
+          b.addEventListener('click', () => pick(i, b));
+          ansEl.appendChild(b);
+        });
+        startTimer();
+      }
+
+      function pick(choice, btnEl) {
+        clearInterval(timerId);
+        const q = QUESTIONS[idx];
+        const correct = q.c === choice;
+        state.push({ i: idx, correct, late: false, answer: choice });
+        // показать все ответы
+        Array.from(ansEl.children).forEach((el) => {
+          el.disabled = true;
+          const ci = +el.dataset.i;
+          if (ci === q.c) el.classList.add('correct');
+          if (ci === choice && !correct) el.classList.add('wrong');
+        });
+        nextBtn.disabled = false;
+      }
+
+      function onTimeout() {
+        const q = QUESTIONS[idx];
+        state.push({ i: idx, correct: false, late: true, answer: null });
+        Array.from(ansEl.children).forEach((el) => {
+          el.disabled = true;
+          const ci = +el.dataset.i;
+          if (ci === q.c) el.classList.add('correct');
+        });
+        nextBtn.disabled = false;
+      }
+
+      nextBtn.addEventListener('click', () => {
+        idx++;
+        loadQuestion();
+      });
+
+      function finish() {
+        run.classList.add('hidden');
+        result.classList.remove('hidden');
+        const correctN = state.filter((s) => s.correct).length;
+        const wrongN = state.filter((s) => !s.correct && !s.late).length;
+        const lateN = state.filter((s) => s.late).length;
+        $('r-score').textContent = correctN + ' / ' + QUESTIONS.length;
+        $('r-correct').textContent = correctN;
+        $('r-wrong').textContent = wrongN;
+        $('r-late').textContent = lateN;
+
+        const answered = state.length;
+        $('summary').innerHTML =
+          '<b>Итог:</b> верных — <b class="ok">' +
+          correctN +
+          '</b>, неверных — <b class="bad">' +
+          wrongN +
+          '</b>, просрочено — <b class="late">' +
+          lateN +
+          '</b>. Отвечено вопросов: ' +
+          answered +
+          ' из ' +
+          QUESTIONS.length +
+          '.';
+
+        let rank = '';
+        if (wrongN > 12) rank = 'Попробуйте ещё раз';
+        else if (wrongN < 3) rank = 'Эксперт татарской кухни';
+        else if (wrongN < 6) rank = 'Знаток татарской кухни';
+        else if (wrongN < 9) rank = 'Уверенный дегустатор';
+        else if (wrongN < 12) rank = 'Начинающий гурман';
+        $('rank').textContent = rank ? 'Ваш уровень: ' + rank : '';
+
+        const list = $('list');
+        state.forEach((s, n) => {
+          const q = QUESTIONS[s.i];
+          const div = document.createElement('div');
+          div.className = 'row ' + (s.late ? 'late' : s.correct ? 'ok' : 'bad');
+          const mark = s.late ? '⏱' : s.correct ? '✓' : '✗';
+          const letter =
+            s.answer === null ? '—' : String.fromCharCode(65 + s.answer);
+          div.innerHTML =
+            '<span class="m">' +
+            (n + 1) +
+            '.</span><span class="t"><b>' +
+            mark +
+            '</b> ' +
+            escHtml(q.q) +
+            ' <span style="color:#9fb0c8">(' +
+            letter +
+            ')</span></span>';
+          list.appendChild(div);
+        });
+      }
+
+      function escHtml(s) {
+        return s
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === 'Enter' &&
+          !nextBtn.disabled &&
+          !result.classList.contains('hidden') === false
+        ) {
+          // enter внутри run
+        }
+      });
+      $('restart').addEventListener('click', () => {
+        // сбросить и начать заново (порядок остаётся тем же)
+        state = [];
+        idx = 0;
+        run.classList.remove('hidden');
+        result.classList.add('hidden');
+        $('list').innerHTML = '';
+        $('summary').innerHTML = '';
+        $('rank').textContent = '';
+        loadQuestion();
+      });
+
+      loadQuestion();
+    </script>
+  </body>
+</html>
