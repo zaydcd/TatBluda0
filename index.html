@@ -1,498 +1,332 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Татарская кухня — квиз, 45 секунд на вопрос</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family:
-          system-ui,
-          -apple-system,
-          'Segoe UI',
-          Roboto,
-          Arial,
-          sans-serif;
-        /* background: #1c2430;*/
-        color: #e8ecf2;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background-image: url('TatBluda.jpeg');
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: contain;
-      }
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-      #card {
-        width: 100%;
-        max-width: 760px;
-        background: #263248;
-        border-radius: 16px;
-        padding: 28px 24px;
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-        opacity: 0.8;
-      }
-      #top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      #progress {
-        font-size: 15px;
-        color: #9fb0c8;
-      }
-      #progress b {
-        color: #e8ecf2;
-      }
-      #timer {
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: 2px;
-        color: #ffd166;
-        font-variant-numeric: tabular-nums;
-      }
-      #timer.warn {
-        color: #ff6b6b;
-      }
-      #qnum {
-        font-size: 13px;
-        color: #9fb0c8;
-        margin-bottom: 6px;
-      }
-      #question {
-        font-size: 20px;
-        line-height: 1.4;
-        margin: 0 0 18px;
-      }
-      #answers {
-        display: grid;
-        gap: 10px;
-      }
-      .opt {
-        background: #2e3b50;
-        border: 1px solid #3b4a63;
-        border-radius: 10px;
-        padding: 13px 16px;
-        cursor: pointer;
-        font-size: 16px;
-        line-height: 1.45;
-        text-align: left;
-        color: #e8ecf2;
-        transition:
-          background 0.12s,
-          border-color 0.12s,
-          transform 0.05s;
-      }
-      .opt:hover:not(:disabled) {
-        background: #37465f;
-        border-color: #5a6b8a;
-      }
-      .opt:active:not(:disabled) {
-        transform: scale(0.99);
-      }
-      .opt.correct {
-        background: #1f6b3a;
-        border-color: #2f9e5b;
-      }
-      .opt.wrong {
-        background: #7a1f2b;
-        border-color: #c0392b;
-      }
-      .opt:disabled {
-        cursor: default;
-      }
-      #next {
-        margin-top: 18px;
-        width: 100%;
-        padding: 14px;
-        font-size: 17px;
-        font-weight: 600;
-        border: none;
-        border-radius: 10px;
-        background: #3b82c4;
-        color: #fff;
-        cursor: pointer;
-        opacity: 1;
-      }
-      #next:hover:not(:disabled) {
-        background: #4a9ad4;
-      }
-      #next:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
-      #result {
-        display: none;
-        text-align: center;
-      }
-      #result:not(.hidden) {
-        display: block;
-      }
-      #result h1 {
-        font-size: 28px;
-        margin: 0 0 8px;
-      }
-      #result .big {
-        font-size: 60px;
-        font-weight: 800;
-        margin: 10px 0;
-        color: #7bd38f;
-      }
-      #result .grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        margin: 20px 0 26px;
-      }
-      #result .stat {
-        background: #2e3b50;
-        border-radius: 12px;
-        padding: 16px 8px;
-      }
-      #result .stat .n {
-        font-size: 30px;
-        font-weight: 700;
-      }
-      #result .stat .l {
-        font-size: 13px;
-        color: #9fb0c8;
-        margin-top: 4px;
-      }
-      #result .ok .n {
-        color: #7bd38f;
-      }
-      #result .bad .n {
-        color: #ff6b6b;
-      }
-      #result .late .n {
-        color: #ffd166;
-      }
-      #restart {
-        padding: 14px 32px;
-        font-size: 16px;
-        font-weight: 600;
-        border: none;
-        border-radius: 10px;
-        background: #3b82c4;
-        color: #fff;
-        cursor: pointer;
-      }
-      #restart:hover {
-        background: #4a9ad4;
-      }
-      #list {
-        margin-top: 24px;
-        text-align: left;
-        max-height: 42vh;
-        overflow-y: auto;
-        border-top: 1px solid #3b4a63;
-        padding-top: 14px;
-      }
-      #list .row {
-        font-size: 14px;
-        padding: 8px 6px;
-        border-bottom: 1px solid #2e3b50;
-        display: flex;
-        gap: 10px;
-        align-items: flex-start;
-      }
-      #list .row .m {
-        color: #9fb0c8;
-        min-width: 22px;
-      }
-      #list .row.ok .t {
-        color: #7bd38f;
-      }
-      #list .row.bad .t {
-        color: #ff8a8a;
-      }
-      #list .row.late .t {
-        color: #ffd166;
-      }
-      #summary {
-        margin-top: 18px;
-        padding: 14px 16px;
-        background: #2e3b50;
-        border-radius: 12px;
-        font-size: 15px;
-        line-height: 1.6;
-        text-align: left;
-      }
-      #summary b.ok {
-        color: #7bd38f;
-      }
-      #summary b.bad {
-        color: #ff6b6b;
-      }
-      #summary b.late {
-        color: #ffd166;
-      }
-      #rank {
-        margin: 10px 0 18px;
-        padding-top: 10px;
-        border-top: 1px solid #3b4a63;
-        font-size: 34px;
-        line-height: 1.2;
-        font-weight: 700;
-        color: #7bd38f;
-      }
-      .hidden {
-        display: none;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="card">
-      <div id="top">
-        <div id="progress"><b id="p-done">0</b> / 25</div>
-        <div id="timer">45</div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Традиции вкуса: Сложный кулинарный квиз по татарской кухне</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #5c6670;
+      --accent: #0f6e56;
+      --accent-hover: #0b5643;
+      --ok-bg: #e6f6ef;
+      --ok-border: #138a5e;
+      --err-bg: #fdecec;
+      --err-border: #c93b3b;
+      --border: #e2ddd2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      margin: 0 0 10px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .timer {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e9e3d5;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .timer.low {
+      background: var(--err-bg);
+      color: var(--err-border);
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      background: #e2ddd2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .topic {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #e6f4f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f4faf8;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .hint-box {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      padding: 0;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: underline;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+    }
+
+    .feedback.err {
+      display: block;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .results {
+      display: none;
+      text-align: center;
+    }
+
+    .results h2 {
+      margin-top: 0;
+    }
+
+    .score-big {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 8px 0 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Традиции вкуса: Сложный кулинарный квиз по татарской кухне — 45 секунд на вопрос</h1>
+      <div class="meta">
+        <div><strong id="counter">0</strong> / 25</div>
+        <div class="timer" id="timer">45</div>
       </div>
-      <div id="qnum" class="hidden"></div>
-      <div id="run">
-        <p id="question"></p>
-        <div id="answers"></div>
-        <button id="next" disabled>Дальше</button>
-      </div>
-      <div id="result" class="hidden">
-        <h1>Результат</h1>
-        <div class="big" id="r-score">0 / 25</div>
-        <div class="grid">
-          <div class="stat ok">
-            <div class="n" id="r-correct">0</div>
-            <div class="l">правильных</div>
-          </div>
-          <div class="stat bad">
-            <div class="n" id="r-wrong">0</div>
-            <div class="l">неверных</div>
-          </div>
-          <div class="stat late">
-            <div class="n" id="r-late">0</div>
-            <div class="l">просрочено</div>
-          </div>
-        </div>
-        <div id="rank"></div>
-        <button id="restart">Пройти ещё раз</button>
-        <div id="list"></div>
-        <div id="summary"></div>
+      <div class="progress">
+        <div class="progress-bar" id="progressBar"></div>
       </div>
     </div>
-    <script>
-      const QUESTIONS = [
-  { q: "Какой продукт скрепляет обжаренные кусочки теста в традиционном чак-чаке?", o: ["Растопленное сало", "Сметана", "Мёд", "Фруктовый сироп"], c: 2 },
-  { q: "Что означает название татарского пирога «эчпочмак»?", o: ["С мясом", "Печёный круг", "Сладкий пирог", "Три угла"], c: 3 },
-  { q: "Какую форму имеет традиционный эчпочмак?", o: ["Круглую", "Треугольную", "Квадратную", "Овальную"], c: 1 },
-  { q: "Какая начинка считается классической для эчпочмака?", o: ["Яблоки и корицы", "Капуста и грибы", "Мясо, картофель и лук", "Творог и изюм"], c: 2 },
-  { q: "Что такое токмач в татарской кухне?", o: ["Молочный напиток", "Суп с домашней лапшой", "Жареный пирожок", "Сладкое печенье"], c: 1 },
-  { q: "Как выглядит традиционный кыстыбый?", o: ["Маленький треугольный пирожок", "Рулет с маком", "Лепёшка, сложенная пополам с начинкой", "Открытый круглый пирог"], c: 2 },
-  { q: "Какой старинной начинкой для кыстыбыя особенно известна татарская кухня?", o: ["Рис с рыбой", "Тыква с орехами", "Гречка с грибами", "Пшённая каша"], c: 3 },
-  { q: "Что представляет собой бэлиш?", o: ["Колбасу из конины", "Большой пирог с мясом и крупой или картофелем", "Суп из баранины", "Сладкий напиток из мёда"], c: 1 },
-  { q: "Чем особенно известна губадия?", o: ["Рыбной начинкой", "Тонкой лапшой", "Многослойной начинкой", "Острым соусом"], c: 2 },
-  { q: "Какой молочный продукт традиционно входит в начинку губадии?", o: ["Сгущённое молоко", "Кефир", "Сливочный сыр", "Корт"], c: 3 },
-  { q: "Что такое катык?", o: ["Медовая сладость", "Кисломолочный напиток", "Мясной бульон", "Пшеничная лепёшка"], c: 1 },
-  { q: "Что такое корт в татарской кухне?", o: ["Луковый соус", "Вяленое мясо", "Пресное тесто", "Сушёный творог"], c: 3 },
-  { q: "Какой напиток в татарской традиции сопровождает чаепитие и часто заменяет полноценный приём пищи?", o: ["Морс", "Компот", "Чай", "Квас"], c: 2 },
-  { q: "Что такое бешбармак, или куллама?", o: ["Сладкий пирог с фруктами", "Каша из пшена", "Мясо с тестом, сваренное в бульоне", "Салат из свежих овощей"], c: 2 },
-  { q: "Из какого мяса традиционно готовят казы?", o: ["Из курицы", "Из баранины", "Из рыбы", "Из конины"], c: 3 },
-  { q: "Что представляет собой перемяч?", o: ["Круглый жареный пирожок с мясной начинкой", "Слоёный торт с кремом", "Суп с фрикадельками", "Холодный молочный суп"], c: 0 },
-  { q: "Какое татарское лакомство называют «птичьими языками»?", o: ["Кош теле", "Бэлиш", "Чак-чак", "Катлама"], c: 0 },
-  { q: "Что такое катлама?", o: ["Пирог с рыбой", "Слоёные лепёшки", "Мясная колбаса", "Творожный напиток"], c: 1 },
-  { q: "Что такое шулпа?", o: ["Овощной салат", "Мясной бульон или суп", "Молочная каша", "Сладкая выпечка"], c: 1 },
-  { q: "Какое блюдо называют «азу по-татарски»?", o: ["Пшённую кашу с тыквой", "Сладкий пирог с изюмом", "Суп из гороха", "Тушёное мясо с картофелем и овощами"], c: 3 },
-  { q: "Какое угощение традиционно считалось обязательным на татарской свадьбе?", o: ["Чак-чак", "Блины с икрой", "Уха", "Холодец"], c: 0 },
-  { q: "Зачем в центре эчпочмака оставляют небольшое отверстие?", o: ["Чтобы пирог быстрее остыл", "Чтобы добавлять бульон и сохранять сочность", "Чтобы выходил пар от картофеля", "Чтобы украсить его"], c: 1 },
-  { q: "Какое мясо часто используют для традиционного бэлиша?", o: ["Только кролика", "Только курицу", "Только рыбу", "Баранину, говядину или гусятину"], c: 3 },
-  { q: "Какой продукт является основой для приготовления катыка?", o: ["Пшеничная мука", "Кипячёное молоко с закваской", "Яблочный сок", "Мясной бульон"], c: 1 },
-  { q: "Какое блюдо татарской кухни представляет собой круглый пирог с рисом, сухофруктами и кортом?", o: ["Кыстыбый", "Губадия", "Эчпочмак", "Токмач"], c: 1 }
-];
-      const TIME_LIMIT = 45; // секунд на вопрос
 
-      let state = [];
-      let idx = 0,
-        timerId = null,
-        timeLeft = TIME_LIMIT;
+    <div class="card" id="quizCard">
+      <div class="topic" id="topic"></div>
+      <p class="question-text" id="questionText"></p>
+      <div class="options" id="options"></div>
+      <div class="hint-box" id="hintBox"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button class="btn-primary" id="nextBtn" disabled>Дальше</button>
+      </div>
+    </div>
 
-      const $ = (id) => document.getElementById(id);
-      const run = $('run'),
-        result = $('result'),
-        qEl = $('question'),
-        ansEl = $('answers'),
-        nextBtn = $('next'),
-        timerEl = $('timer'),
-        pDone = $('p-done'),
-        qnumEl = $('qnum');
+    <div class="card results" id="resultCard">
+      <h2>Результат</h2>
+      <div class="score-big" id="finalScore">0 / 25</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="okCount">0</div>
+          <div class="stat-label">правильных</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="errCount">0</div>
+          <div class="stat-label">неверных</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="timeoutCount">0</div>
+          <div class="stat-label">просрочено</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="restartBtn">Пройти ещё раз</button>
+    </div>
+  </div>
 
-      function fmtTime(s) {
-        return String(s).padStart(2, '0');
-      }
+  <script>
+    const TIME_LIMIT = 45;
 
-      function startTimer() {
-        clearInterval(timerId);
-        timeLeft = TIME_LIMIT;
-        timerEl.textContent = fmtTime(timeLeft);
-        timerEl.classList.remove('warn');
-        timerId = setInterval(() => {
-          timeLeft--;
-          timerEl.textContent = fmtTime(timeLeft);
-          if (timeLeft <= 10) timerEl.classList.add('warn');
-          if (timeLeft <= 0) {
-            clearInterval(timerId);
-            onTimeout();
-          }
-        }, 1000);
-      }
-
-      function loadQuestion() {
-        if (idx >= QUESTIONS.length) {
-          finish();
-          return;
-        }
-        const q = QUESTIONS[idx];
-        pDone.textContent = idx + 1;
-        qnumEl.textContent = 'Вопрос ' + (idx + 1) + ' из ' + QUESTIONS.length;
-        qEl.textContent = q.q;
-        ansEl.innerHTML = '';
-        nextBtn.disabled = true;
-        q.o.forEach((txt, i) => {
-          const b = document.createElement('button');
-          b.className = 'opt';
-          b.textContent = String.fromCharCode(65 + i) + '. ' + txt;
-          b.dataset.i = i;
-          b.addEventListener('click', () => pick(i, b));
-          ansEl.appendChild(b);
-        });
-        startTimer();
-      }
-
-      function pick(choice, btnEl) {
-        clearInterval(timerId);
-        const q = QUESTIONS[idx];
-        const correct = q.c === choice;
-        state.push({ i: idx, correct, late: false, answer: choice });
-        // показать все ответы
-        Array.from(ansEl.children).forEach((el) => {
-          el.disabled = true;
-          const ci = +el.dataset.i;
-          if (ci === q.c) el.classList.add('correct');
-          if (ci === choice && !correct) el.classList.add('wrong');
-        });
-        nextBtn.disabled = false;
-      }
-
-      function onTimeout() {
-        const q = QUESTIONS[idx];
-        state.push({ i: idx, correct: false, late: true, answer: null });
-        Array.from(ansEl.children).forEach((el) => {
-          el.disabled = true;
-          const ci = +el.dataset.i;
-          if (ci === q.c) el.classList.add('correct');
-        });
-        nextBtn.disabled = false;
-      }
-
-      nextBtn.addEventListener('click', () => {
-        idx++;
-        loadQuestion();
-      });
-
-      function finish() {
-        run.classList.add('hidden');
-        result.classList.remove('hidden');
-        const correctN = state.filter((s) => s.correct).length;
-        const wrongN = state.filter((s) => !s.correct && !s.late).length;
-        const lateN = state.filter((s) => s.late).length;
-        $('r-score').textContent = correctN + ' / ' + QUESTIONS.length;
-        $('r-correct').textContent = correctN;
-        $('r-wrong').textContent = wrongN;
-        $('r-late').textContent = lateN;
-
-        const answered = state.length;
-        $('summary').innerHTML =
-          '<b>Итог:</b> верных — <b class="ok">' +
-          correctN +
-          '</b>, неверных — <b class="bad">' +
-          wrongN +
-          '</b>, просрочено — <b class="late">' +
-          lateN +
-          '</b>. Отвечено вопросов: ' +
-          answered +
-          ' из ' +
-          QUESTIONS.length +
-          '.';
-
-        let rank = '';
-        if (wrongN > 12) rank = 'Попробуйте ещё раз';
-        else if (wrongN < 3) rank = 'Эксперт татарской кухни';
-        else if (wrongN < 6) rank = 'Знаток татарской кухни';
-        else if (wrongN < 9) rank = 'Уверенный дегустатор';
-        else if (wrongN < 12) rank = 'Начинающий гурман';
-        $('rank').textContent = rank ? 'Ваш уровень: ' + rank : '';
-
-        const list = $('list');
-        state.forEach((s, n) => {
-          const q = QUESTIONS[s.i];
-          const div = document.createElement('div');
-          div.className = 'row ' + (s.late ? 'late' : s.correct ? 'ok' : 'bad');
-          const mark = s.late ? '⏱' : s.correct ? '✓' : '✗';
-          const letter =
-            s.answer === null ? '—' : String.fromCharCode(65 + s.answer);
-          div.innerHTML =
-            '<span class="m">' +
-            (n + 1) +
-            '.</span><span class="t"><b>' +
-            mark +
-            '</b> ' +
-            escHtml(q.q) +
-            ' <span style="color:#9fb0c8">(' +
-            letter +
-            ')</span></span>';
-          list.appendChild(div);
-        });
-      }
-
-      function escHtml(s) {
-        return s
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      document.addEventListener('keydown', (e) => {
-        if (
-          e.key === 'Enter' &&
-          !nextBtn.disabled &&
-          !result.classList.contains('hidden') === false
-        ) {
-          // enter внутри run
-        }
-      });
-      $('restart').addEventListener('click', () => {
-        // сбросить и начать заново (порядок остаётся тем же)
-        state = [];
-        idx = 0;
-        run.classList.remove('hidden');
-        result.classList.add('hidden');
-        $('list').innerHTML = '';
-        $('summary').innerHTML = '';
-        $('rank').textContent = '';
-        loadQuestion();
-      });
-
-      loadQuestion();
-    </script>
-  </body>
-</html>
+    const QUESTIONS = [
+      {
+        topic: "Выпечка",
+        question: "🥟 Чем классический порционный элеш принципиально отличается от большого зур бэлиша по своей структуре и подаче?",
+        hint: "Вспомните форму маленького порционного пирожка, который часто подают гостям целиком на тарелке, срезая или открывая его верхушку.",
+        options: [
+          { label: "Ошибка", text: "Элеш делается из сладкого дрожжевого теста, а бэлиш — из пресного.", reason: "Ошибка. Оба вида пирогов традиционно готовятся из пресного или полупресного сдобного теста." },
+          { label: "Ошибка", text: "Элеш начиняют исключительно речной рыбой и перловой крупой.", reason: "Ошибка. Классический элеш — это порционный мясной пирог с курицей или говядиной и картофелем." },
+          { label: "Верно", text: "У элеша сверху перед запеканием оставляют небольшое отверстие с «пробочкой» из теста, через которую внутрь заливают бульон порционно.", reason: "Верно. У элеша своя миниатюрная крышечка-пробка, позволяющая подливать горячий бульон прямо в порцию гостя." },
+          { label: "Ошибка", text: "Элеш никогда не запекается в духовке, а только варится на пару.", reason: "Ошибка. Элеш запекают в духовке, как и зур бэлиш." }
+        ]
+      },
+      {
+        topic: "Птица",
+        question: "🍗 Какая главная техническая сложность стоит перед кулинаром при приготовлении традиционного блюда тутырган тавык (фаршированная курица)?",
+        hint: "Самый деликатный этап — сохранить внешнюю целостность птицы, чтобы она держала форму при варке или запекании.",
+        options: [
+          { label: "Верно", text: "Аккуратное снятие куриной кожи целиком («чулком») без разрывов для последующего наполнения фаршем.", reason: "Верно. Снятие кожи чулком требует ювелирного мастерства, чтобы она выдержала наполнение и варку." },
+          { label: "Ошибка", text: "Предварительное маринование тушки в соевом соусе с имбирем.", reason: "Ошибка. Соевый соус и имбирь не входят в традиционную татарскую рецептуру тутырган тавык." },
+          { label: "Ошибка", text: "Удаление всех костей из крыльев и голеней до запекания.", reason: "Ошибка. Кости в конечностях обычно оставляют, удаляя основную часть скелета из туловища." },
+          { label: "Ошибка", text: "Добавление сырых дрожжей внутрь куриной полости.", reason: "Ошибка. Дрожжи внутрь птицы не добавляют." }
+        ]
+      },
+      {
+        topic: "Выпечка",
+        question: "🍒 Какая уникальная особенность характерна для начинки традиционного татарского пирога с калиной — балан бэлише?",
+        hint: "Эта лесная ягода славится терпким вкусом и специфической горчинкой, которая преображается после долгого термического процесса в печи.",
+        options: [
+          { label: "Ошибка", text: "Ягоды калины используют только в замороженном виде и кладут последним слоем сверху.", reason: "Ошибка. Ягоды проходят длительную тепловую обработку внутри пирога." },
+          { label: "Ошибка", text: "К калине обязательно добавляют измельченное сырое баранье сало.", reason: "Ошибка. Балан бэлише — сладкий ягодный пирог, сало в него не кладут." },
+          { label: "Ошибка", text: "Балан бэлише никогда не накрывают верхней коркой из теста.", reason: "Ошибка. Это закрытый пирог, который требует долгого томления под крышкой из теста." },
+          { label: "Верно", text: "Косточки калины при длительном томлении в печи размягчаются и теряют свою изначальную горечь.", reason: "Верно. Благодаря долгому томлению калина приобретает мягкую текстуру и гармоничный вкус без резкой горчинки." }
+        ]
+      },
+      {
+        topic: "Горячие блюда",
